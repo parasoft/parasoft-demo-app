@@ -40,6 +40,11 @@
     "destination": "angularjs/angular.min.js.map"
   },
   {
+    "package": "angular",
+    "source": "LICENSE.md",
+    "destination": "angularjs/AngularJS-LICENSE.txt"
+  },
+  {
     "package": "angular-cookies",
     "source": "angular-cookies.js",
     "destination": "angularjs/angular-cookies.js"

@@ -3,7 +3,8 @@ const path = require('node:path');
 
 const infrastructure = path.resolve(__dirname, '..');
 const defaultTarget = path.resolve(infrastructure, '../src/main/resources/static/lib');
-const textExtensions = new Set(['.js', '.css', '.map', '.svg', '.txt']);
+const textExtensions = new Set(['.js', '.css', '.map', '.svg', '.txt', '.md']);
+const exactVersion = /^\d+\.\d+\.\d+(?:-[\w.-]+)?(?:\+[\w.-]+)?$/;
 
 function normalize(data, filename) {
   // Git's autocrlf changes checkout text on Windows. Fonts and images must
@@ -56,6 +57,7 @@ async function syncLibraries({
   const prepared = [];
   const packages = new Set();
   const destinations = new Set();
+  let lockfile;
 
   function prepare(destination, data, source) {
     const filename = inside(targetDir, destination);
@@ -71,8 +73,18 @@ async function syncLibraries({
   for (const entry of mapping) {
     const packageDir = inside(path.join(infrastructureDir, 'node_modules'), entry.package);
     if (!packages.has(entry.package)) {
-      const expected = manifest.dependencies?.[entry.package];
-      if (!expected || !/^\d+\.\d+\.\d+(?:-[\w.-]+)?$/.test(expected)) {
+      const dependency = manifest.dependencies?.[entry.package];
+      let expected = dependency;
+      if (dependency?.startsWith('file:') && dependency.endsWith('.tgz')) {
+        // A tarball dependency pins a path in the manifest. npm records its version and integrity in the lockfile.
+        lockfile ??= JSON.parse(await requiredFile(path.join(infrastructureDir, 'package-lock.json')));
+        const locked = lockfile.packages?.[`node_modules/${entry.package}`];
+        if (locked?.resolved !== dependency || !locked.integrity) {
+          throw new Error(`Missing locked tarball for ${entry.package}: ${dependency}. Regenerate package-lock.json.`);
+        }
+        expected = locked.version;
+      }
+      if (!expected || !exactVersion.test(expected)) {
         throw new Error(`Missing exact dependency version for ${entry.package}.`);
       }
       const installed = JSON.parse(await requiredFile(path.join(packageDir, 'package.json')));

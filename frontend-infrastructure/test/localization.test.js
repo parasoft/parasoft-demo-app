@@ -3,6 +3,7 @@ const { readFile } = require('node:fs/promises');
 const path = require('node:path');
 const vm = require('node:vm');
 const { test } = require('node:test');
+const { JSDOM } = require('jsdom');
 
 async function localization(language, defaults = [JSON.parse]) {
   let configure;
@@ -75,4 +76,34 @@ test('localization configuration leaves unrelated HTTP response transformations 
 test('localization also preserves a default response transform provided as a function', async () => {
   const app = await localization('en-US', JSON.parse);
   assert.deepEqual(await app.load('angular-translate-loader-url.min.js', responses), { WELCOME: 'Welcome' });
+});
+
+test('shipped Parasoft AngularJS boots with the cookies and translation plugins', async t => {
+  const dom = new JSDOM(`<main>{{ 'WELCOME' | translate }}</main>`, {
+    url: 'https://pda.example/',
+    runScripts: 'outside-only'
+  });
+  t.after(() => dom.window.close());
+  const scripts = ['angular.min.js', 'angular-cookies.min.js', 'angular-translate.min.js', 'angular-translate-loader-url.min.js'];
+  const libraryDir = path.resolve(__dirname, '../../src/main/resources/static/lib/angularjs');
+  for (const script of scripts) {
+    dom.window.eval(await readFile(path.join(libraryDir, script), 'utf8'));
+  }
+
+  const { angular, document } = dom.window;
+  assert.equal(angular.version.full, '1.8.6-local+sha.66dd7ea8e');
+  angular.module('pdaSmoke', ['ngCookies', 'pascalprecht.translate'])
+    .config(['$translateProvider', $translateProvider => {
+      $translateProvider.useSanitizeValueStrategy('escape');
+      $translateProvider.translations('EN', { WELCOME: 'Welcome' });
+      $translateProvider.preferredLanguage('EN');
+    }]);
+
+  const main = document.querySelector('main');
+  const injector = angular.bootstrap(main, ['pdaSmoke']);
+  const cookies = injector.get('$cookies');
+  cookies.put('language', 'EN');
+  assert.equal(cookies.get('language'), 'EN');
+  assert.equal(typeof injector.get('$translateUrlLoader'), 'function');
+  assert.equal(main.textContent, 'Welcome');
 });

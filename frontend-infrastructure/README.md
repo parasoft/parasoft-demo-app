@@ -44,18 +44,18 @@ node frontend-infrastructure/scripts/sync-libs.js --check
 
 ## Versions and file mapping
 
-All direct npm versions are exact in `package.json`; the lockfile pins the
+All direct dependencies are pinned in `package.json`; the lockfile pins the
 transitive dependencies and npm distribution integrity hashes. The explicit source
-and destination allowlist is `scripts/lib-files.json`. It covers 63 npm-backed
-files, including the SerializeJSON and Orbitron license notices. All managed
-third-party files come from npm packages.
+and destination allowlist is `scripts/lib-files.json`. It covers 64 npm-backed
+files, including the AngularJS, SerializeJSON, and Orbitron license notices.
+All managed third-party files come from npm packages.
 
 | Library | Package | Version |
 |---|---|---|
-| AngularJS | `angular` | 1.8.0 |
-| AngularJS cookies | `angular-cookies` | 1.8.2 |
-| Angular Translate | `angular-translate` | 2.18.3 |
-| Angular Translate URL loader | `angular-translate-loader-url` | 2.18.3 |
+| AngularJS (Parasoft build) | `angular` | 1.8.6-local+sha.66dd7ea8e |
+| AngularJS cookies | `angular-cookies` | 1.8.3 |
+| Angular Translate | `angular-translate` | 2.19.1 |
+| Angular Translate URL loader | `angular-translate-loader-url` | 2.19.1 |
 | Bootstrap | `bootstrap` | 3.3.7 |
 | Font Awesome | `font-awesome` | 4.7.0 |
 | jQuery | `jquery` | 3.3.1 |
@@ -75,7 +75,7 @@ development dependency used only for form tests.
 
 ### Special handling
 
-- AngularJS core and cookies retain their existing different versions.
+- AngularJS core uses the Parasoft build. AngularJS Cookies uses its separate release.
 - jQuery's distribution file is copied to the existing `jquery-3.3.1.min.js` URL.
 - Font Awesome's font files remain in `lib/fonts/`, matching its CSS references.
 - SerializeJSON's npm distribution keeps the existing

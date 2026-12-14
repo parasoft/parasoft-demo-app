@@ -103,6 +103,29 @@ test('rejects an installed package with a different version', async t => {
   assert.deepEqual(await readdir(f.targetDir), []);
 });
 
+test('validates a local tarball against the locked path, integrity, and version', async t => {
+  const f = await fixture(t);
+  const resolved = 'file:vendor/example.tgz';
+  const version = '1.2.3-local+sha.abc';
+  f.manifest.dependencies.example = resolved;
+  const lockPath = path.join(f.infrastructureDir, 'package-lock.json');
+  const locked = { version, resolved: 'file:vendor/old-example.tgz' };
+  const writeLock = () => writeFile(lockPath, JSON.stringify({ packages: { 'node_modules/example': locked } }));
+
+  await writeLock();
+  await assert.rejects(synchronize(f.options), /missing locked tarball for example/i);
+  locked.resolved = resolved;
+  await writeLock();
+  await assert.rejects(synchronize(f.options), /missing locked tarball for example/i);
+  locked.integrity = 'sha512-example';
+  await writeLock();
+  await assert.rejects(synchronize(f.options), /expected 1\.2\.3-local\+sha\.abc, installed 1\.2\.3/);
+  assert.deepEqual(await readdir(f.targetDir), []);
+
+  await writeFile(path.join(f.packageDir, 'package.json'), JSON.stringify({ version }));
+  assert.equal((await synchronize(f.options)).changed, 1);
+});
+
 test('rejects mappings that escape the managed directories', async t => {
   const f = await fixture(t);
   f.mapping[0].destination = '../outside.js';
