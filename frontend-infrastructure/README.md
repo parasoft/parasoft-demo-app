@@ -44,9 +44,9 @@ node frontend-infrastructure/scripts/sync-libs.js --check
 
 ## Versions and file mapping
 
-All direct dependencies are pinned in `package.json`; the lockfile pins the
-transitive dependencies and npm distribution integrity hashes. The explicit source
-and destination allowlist is `scripts/lib-files.json`. It covers 64 npm-backed
+`package.json` pins every direct dependency by exact version or a checked-in
+archive. The lockfile pins transitive dependencies and distribution integrity
+hashes. The asset allowlist in `scripts/lib-files.json` covers 64 npm-backed
 files, including the AngularJS, SerializeJSON, and Orbitron license notices.
 All managed third-party files come from npm packages.
 
@@ -127,7 +127,8 @@ labels, Chinese text, empty values, checkbox arrays, and approval responses.
 ## Upgrading a dependency
 
 1. Choose and review the upstream release, license, security changes, and browser
-   compatibility. Change the direct version in `package.json` to an exact version.
+   compatibility. Pin the exact version in `package.json`. For the Parasoft
+   AngularJS build, use the [AngularJS upgrade procedure](../specs/PDA-1554.md#upgrading-the-parasoft-angularjs-build).
 2. Regenerate the lockfile and install the new locked tree:
 
    ```sh

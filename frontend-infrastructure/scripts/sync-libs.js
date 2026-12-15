@@ -1,3 +1,4 @@
+const { createHash } = require('node:crypto');
 const { readFile, writeFile, mkdir } = require('node:fs/promises');
 const path = require('node:path');
 
@@ -76,11 +77,20 @@ async function syncLibraries({
       const dependency = manifest.dependencies?.[entry.package];
       let expected = dependency;
       if (dependency?.startsWith('file:') && dependency.endsWith('.tgz')) {
-        // A tarball dependency pins a path in the manifest. npm records its version and integrity in the lockfile.
         lockfile ??= JSON.parse(await requiredFile(path.join(infrastructureDir, 'package-lock.json')));
         const locked = lockfile.packages?.[`node_modules/${entry.package}`];
         if (locked?.resolved !== dependency || !locked.integrity) {
           throw new Error(`Missing locked tarball for ${entry.package}: ${dependency}. Regenerate package-lock.json.`);
+        }
+        // A warm npm cache can mask changes to the archive in the checkout.
+        const archivePath = dependency.slice('file:'.length);
+        const archive = await optionalFile(inside(infrastructureDir, archivePath));
+        if (archive === null) {
+          throw new Error(`Missing tarball for ${entry.package}: ${archivePath}. Restore the checked-in archive.`);
+        }
+        const integrity = `sha512-${createHash('sha512').update(archive).digest('base64')}`;
+        if (integrity !== locked.integrity) {
+          throw new Error(`Tarball checksum mismatch for ${entry.package}: ${archivePath}. Restore the locked archive or regenerate package-lock.json for the intended release.`);
         }
         expected = locked.version;
       }

@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
 const { mkdtemp, mkdir, readFile, writeFile, readdir, rm, stat } = require('node:fs/promises');
 const { tmpdir } = require('node:os');
 const path = require('node:path');
@@ -111,19 +112,34 @@ test('validates a local tarball against the locked path, integrity, and version'
   const lockPath = path.join(f.infrastructureDir, 'package-lock.json');
   const locked = { version, resolved: 'file:vendor/old-example.tgz' };
   const writeLock = () => writeFile(lockPath, JSON.stringify({ packages: { 'node_modules/example': locked } }));
+  const archivePath = path.join(f.infrastructureDir, 'vendor/example.tgz');
+  const archive = Buffer.from('example archive');
+  await mkdir(path.dirname(archivePath));
 
   await writeLock();
   await assert.rejects(synchronize(f.options), /missing locked tarball for example/i);
   locked.resolved = resolved;
   await writeLock();
   await assert.rejects(synchronize(f.options), /missing locked tarball for example/i);
-  locked.integrity = 'sha512-example';
+  locked.integrity = `sha512-${createHash('sha512').update(archive).digest('base64')}`;
   await writeLock();
+  await assert.rejects(synchronize(f.options), /missing tarball.*vendor\/example\.tgz/i);
+  await writeFile(archivePath, archive);
   await assert.rejects(synchronize(f.options), /expected 1\.2\.3-local\+sha\.abc, installed 1\.2\.3/);
   assert.deepEqual(await readdir(f.targetDir), []);
 
   await writeFile(path.join(f.packageDir, 'package.json'), JSON.stringify({ version }));
   assert.equal((await synchronize(f.options)).changed, 1);
+
+  await writeFile(archivePath, 'changed archive');
+  const servedPath = path.join(f.targetDir, 'example.js');
+  const servedBefore = await readFile(servedPath);
+  const modifiedBefore = (await stat(servedPath)).mtimeMs;
+  for (const check of [true, false]) {
+    await assert.rejects(synchronize({ ...f.options, check }), /checksum mismatch.*vendor\/example\.tgz/i);
+  }
+  assert.deepEqual(await readFile(servedPath), servedBefore);
+  assert.equal((await stat(servedPath)).mtimeMs, modifiedBefore);
 });
 
 test('rejects mappings that escape the managed directories', async t => {

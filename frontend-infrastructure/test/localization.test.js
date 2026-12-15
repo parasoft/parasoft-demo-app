@@ -4,6 +4,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { test } = require('node:test');
 const { JSDOM } = require('jsdom');
+const { packages } = require('../package-lock.json');
 
 async function localization(language, defaults = [JSON.parse]) {
   let configure;
@@ -91,7 +92,9 @@ test('shipped Parasoft AngularJS boots with the cookies and translation plugins'
   }
 
   const { angular, document } = dom.window;
-  assert.equal(angular.version.full, '1.8.6-local+sha.66dd7ea8e');
+  const lockedAngular = packages['node_modules/angular'];
+  assert.match(lockedAngular.resolved, /^file:vendor\/angular-.*\.tgz$/);
+  assert.equal(angular.version.full, lockedAngular.version);
   angular.module('pdaSmoke', ['ngCookies', 'pascalprecht.translate'])
     .config(['$translateProvider', $translateProvider => {
       $translateProvider.useSanitizeValueStrategy('escape');
