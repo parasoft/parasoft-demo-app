@@ -46,6 +46,3 @@ application.pid
 
 ### Frontend dependency tooling ###
 /frontend-infrastructure/node_modules/
-
-### Local implementation plans ###
-/docs/superpowers/plans/

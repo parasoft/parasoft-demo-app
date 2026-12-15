@@ -128,7 +128,7 @@ labels, Chinese text, empty values, checkbox arrays, and approval responses.
 
 1. Choose and review the upstream release, license, security changes, and browser
    compatibility. Pin the exact version in `package.json`. For the Parasoft
-   AngularJS build, use the [AngularJS upgrade procedure](../specs/PDA-1554.md#upgrading-the-parasoft-angularjs-build).
+   AngularJS build, follow [the Parasoft AngularJS upgrade procedure](#upgrading-the-parasoft-angularjs-build).
 2. Regenerate the lockfile and install the new locked tree:
 
    ```sh
@@ -150,3 +150,31 @@ labels, Chinese text, empty values, checkbox arrays, and approval responses.
 6. Commit `package.json`, `package-lock.json`, mapping/formatting changes, this
    documentation, and the resulting files under `src/main/resources/static/lib/`.
    Keep `node_modules/` untracked.
+
+### Upgrading the Parasoft AngularJS build
+
+The archive in `vendor/` comes from revision `46f5bf41a9bad2e50fb4cbb6b6f3e26688a4d39f`
+of the [Parasoft `bower-angular` mirror](https://code.parasoftcn.com/projects/PDA/repos/bower-angular/browse?at=46f5bf41a9bad2e50fb4cbb6b6f3e26688a4d39f).
+The `"angular": "$angular"` override lets Angular Translate share the Parasoft
+prerelease because its `^1.8.0` peer dependency excludes prereleases.
+
+1. Choose an exact mirror revision. Copy only `LICENSE.md`, `angular.js`,
+   `angular.min.js`, `angular.min.js.map`, `index.js`, and `package.json` into an
+   empty directory. Preserve the raw file contents and the declared version.
+2. Run `npm pack --ignore-scripts` from that directory and record the Node.js and
+   npm versions used. Move the tarball into `vendor/`, point `dependencies.angular`
+   at the new `file:vendor/` path, and remove the superseded archive. Keep the
+   override for the prerelease.
+3. Regenerate the lockfile and reinstall dependencies as described above. Run
+   `npm ls angular` to confirm Angular Translate shares a single installation of
+   the Parasoft build. Run the sync and verification steps above, then commit
+   the archive, updated dependency pins, and regenerated files together. Update
+   the mirror revision, tool versions, and frontend version table here.
+
+#### Repacking the pinned release
+
+Use the same mirror revision and tool versions. The current archive was packed
+with Node.js `26.14.0` and npm `11.21.3`. Compare the `integrity` reported by
+`npm pack --ignore-scripts --json` with `packages["node_modules/angular"].integrity`
+in `package-lock.json`. The checked-in archive is the reference for recovering
+the exact bytes.
