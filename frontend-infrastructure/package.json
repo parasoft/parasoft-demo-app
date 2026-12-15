@@ -9,8 +9,6 @@
   "scripts": {
     "sync-libs": "node scripts/sync-libs.js",
     "check-libs": "node scripts/sync-libs.js --check",
-    "sbom": "npm run check-libs && npm exec --yes --ignore-scripts --package=@cyclonedx/cyclonedx-npm@6.0.1 -- cyclonedx-npm --omit dev --output-format JSON",
-    "check-angular-sbom": "node scripts/check-angular-sbom.js",
     "test": "node --test"
   },
   "dependencies": {
