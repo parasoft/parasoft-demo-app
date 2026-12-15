@@ -29,5 +29,6 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Check shipped assets
         run: npm run check-libs
+      # The full suite reports the pre-existing missing Moment and Swiper source maps.
       - name: Run AngularJS and asset synchronization tests
         run: node --test test/localization.test.js test/sync-libs.test.js
