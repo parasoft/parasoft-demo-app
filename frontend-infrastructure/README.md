@@ -71,7 +71,7 @@ All managed third-party files come from npm packages.
 These exact versions describe the application's shipped dependencies. This
 workflow does not resolve all existing vulnerabilities. npm may report
 deprecations or vulnerabilities during installation. `jsdom` is a pinned
-development dependency used only for form tests.
+development dependency used by the form and AngularJS smoke tests.
 
 ### Special handling
 
@@ -119,6 +119,9 @@ complement dependency integrity checks; they do not replace browser checks of
 application behavior, console errors, and resource delivery after an upgrade.
 Form tests use the shipped jQuery and SerializeJSON in jsdom to check nested
 labels, Chinese text, empty values, checkbox arrays, and approval responses.
+The AngularJS smoke test loads the shipped minified scripts in jsdom, boots
+AngularJS, and verifies that cookies can be written and read and that translated
+text renders.
 
 ## Upgrading a dependency
 
