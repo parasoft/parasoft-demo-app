@@ -46,7 +46,7 @@ node frontend-infrastructure/scripts/sync-libs.js --check
 
 `package.json` pins every direct dependency by exact version or a checked-in
 archive. The lockfile pins transitive dependencies and distribution integrity
-hashes. The asset allowlist in `scripts/lib-files.json` covers 64 npm-backed
+hashes. The asset allowlist in `scripts/lib-files.json` covers 67 npm-backed
 files, including the AngularJS, SerializeJSON, and Orbitron license notices.
 All managed third-party files come from npm packages.
 
@@ -89,18 +89,14 @@ development dependency used only for form tests.
   from the upstream font revision recorded in the package's metadata.
 - Source maps are shipped with their distributions. Angular Cookies' map needs
   the original `angular-cookies.js` because it does not embed its source text.
-- Moment keeps only the existing `moment/moment.min.js` destination.
-- Swiper's browser bundle and CSS keep the existing `swiper.min.js` and
-  `swiper.min.css` URLs. The current minified map is copied to the existing
-  `swiper.min.js.map` and `swiper.js.map` destinations. The latter is a compatibility
-  alias, not a separate map of the unminified bundle. The upstream
-  `swiper-bundle.js` is copied to the existing `lib/swiper/0` destination.
-  Text normalization uses the upstream filename for this extensionless alias.
-- The new Moment and Swiper bundles reference `moment.min.js.map` and
-  `swiper-bundle.min.js.map`, respectively. Those filenames were not shipped
-  before the upgrade. Keeping the existing served file set and unmodified npm
-  distribution contents leaves these optional debugging references unresolved;
-  the resource-reference test reports them.
+- Moment's bundle and source map are served from `lib/moment/`. The map resolves
+  `../moment.js` to the original source at `lib/moment.js`.
+- Swiper's browser bundle and CSS use `swiper.min.js` and `swiper.min.css`.
+  The minified bundle requests `swiper-bundle.min.js.map`. The same map is also
+  served at the compatibility URLs `swiper.min.js.map` and `swiper.js.map`.
+  The map resolves its source to `lib/swiper/0`, which contains the upstream
+  `swiper-bundle.js`. Text normalization uses the upstream filename for this
+  extensionless alias.
 - STOMP's existing file comes from `stomp-websocket@2.3.4-next`; the similarly named
   `stompjs` package contains different code.
 - Both URL-loader files come directly from npm. The application-owned `setLocale`

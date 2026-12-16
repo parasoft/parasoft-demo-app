@@ -210,6 +210,16 @@
     "destination": "moment/moment.min.js"
   },
   {
+    "package": "moment",
+    "source": "min/moment.min.js.map",
+    "destination": "moment/moment.min.js.map"
+  },
+  {
+    "package": "moment",
+    "source": "moment.js",
+    "destination": "moment.js"
+  },
+  {
     "package": "sockjs-client",
     "source": "dist/sockjs.min.js",
     "destination": "sockjs/sockjs.min.js"
@@ -283,6 +293,11 @@
     "package": "swiper",
     "source": "swiper-bundle.min.js",
     "destination": "swiper/swiper.min.js"
+  },
+  {
+    "package": "swiper",
+    "source": "swiper-bundle.min.js.map",
+    "destination": "swiper/swiper-bundle.min.js.map"
   },
   {
     "package": "swiper",
