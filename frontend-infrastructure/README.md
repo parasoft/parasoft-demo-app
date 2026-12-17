@@ -42,7 +42,7 @@ from the repository root:
 node frontend-infrastructure/scripts/sync-libs.js --check
 ```
 
-## Versions and file mapping
+## Dependency pins and file mapping
 
 `package.json` pins every direct dependency by exact version or a checked-in
 archive. The lockfile pins transitive dependencies and distribution integrity
@@ -50,28 +50,8 @@ hashes. The asset allowlist in `scripts/lib-files.json` covers 67 npm-backed
 files, including the AngularJS, SerializeJSON, and Orbitron license notices.
 All managed third-party files come from npm packages.
 
-| Library | Package | Version |
-|---|---|---|
-| AngularJS (Parasoft build) | `angular` | 1.8.6-local+sha.66dd7ea8e |
-| AngularJS cookies | `angular-cookies` | 1.8.3 |
-| Angular Translate | `angular-translate` | 2.19.1 |
-| Angular Translate URL loader | `angular-translate-loader-url` | 2.19.1 |
-| Bootstrap | `bootstrap` | 3.3.7 |
-| Font Awesome | `font-awesome` | 4.7.0 |
-| jQuery | `jquery` | 3.3.1 |
-| SerializeJSON | `jquery-serializejson` | 3.2.1 |
-| Orbitron (400 and 700 normal) | `@fontsource/orbitron` | 5.3.0 |
-| Moment.js | `moment` | 2.31.0 |
-| SockJS | `sockjs-client` | 1.5.0 |
-| STOMP | `stomp-websocket` | 2.3.4-next |
-| Swagger UI | `swagger-ui-dist` | 3.28.0 |
-| Swiper | `swiper` | 14.4.0 |
-| Toastr | `toastr` | 2.1.4 |
-
-These exact versions describe the application's shipped dependencies. This
-workflow does not resolve all existing vulnerabilities. npm may report
-deprecations or vulnerabilities during installation. `jsdom` is a pinned
-development dependency used by the form and AngularJS smoke tests.
+`jsdom` is a pinned development dependency used by the form and AngularJS
+smoke tests.
 
 ### Special handling
 
@@ -89,16 +69,17 @@ development dependency used by the form and AngularJS smoke tests.
   from the upstream font revision recorded in the package's metadata.
 - Source maps are shipped with their distributions. Angular Cookies' map needs
   the original `angular-cookies.js` because it does not embed its source text.
-- Moment's bundle and source map are served from `lib/moment/`. The map resolves
-  `../moment.js` to the original source at `lib/moment.js`.
+- The approver page loads `lib/moment/moment.min.js`. Its source map has no
+  embedded source and resolves `../moment.js` to the original source at
+  `lib/moment.js`. The file mapping ships that source for browser debugging.
 - Swiper's browser bundle and CSS use `swiper.min.js` and `swiper.min.css`.
   The minified bundle requests `swiper-bundle.min.js.map`. The same map is also
   served at the compatibility URLs `swiper.min.js.map` and `swiper.js.map`.
   The map resolves its source to `lib/swiper/0`, which contains the upstream
   `swiper-bundle.js`. Text normalization uses the upstream filename for this
   extensionless alias.
-- STOMP's existing file comes from `stomp-websocket@2.3.4-next`; the similarly named
-  `stompjs` package contains different code.
+- The STOMP bundle comes from `stomp-websocket`. The similarly named `stompjs`
+  package contains different code.
 - Both URL-loader files come directly from npm. The application-owned `setLocale`
   configuration in `static/common/js/common.js` adapts `/localize` responses through
   the loader's `$http.transformResponse` option. It retains Angular's default JSON
@@ -145,35 +126,33 @@ text renders.
    format declarations; never rename WOFF/WOFF2 bytes to a TTF filename.
 5. Run `npm run sync-libs`, `npm run check-libs`, and `npm test`. Review the Git diff
    and exercise login, purchaser and approver pages, ordering, Demo Administration,
-   translations, messaging, and Swagger UI. Update this version table.
-6. Commit `package.json`, `package-lock.json`, mapping/formatting changes, this
-   documentation, and the resulting files under `src/main/resources/static/lib/`.
+   translations, messaging, and Swagger UI.
+6. Commit `package.json`, `package-lock.json`, any mapping changes, and the
+   resulting files under `src/main/resources/static/lib/`.
    Keep `node_modules/` untracked.
 
 ### Upgrading the Parasoft AngularJS build
 
-The archive in `vendor/` comes from revision `46f5bf41a9bad2e50fb4cbb6b6f3e26688a4d39f`
-of the [Parasoft `bower-angular` mirror](https://code.parasoftcn.com/projects/PDA/repos/bower-angular/browse?at=46f5bf41a9bad2e50fb4cbb6b6f3e26688a4d39f).
+The archive in `vendor/` comes from the
+[Parasoft `bower-angular` mirror](https://code.parasoftcn.com/projects/PDA/repos/bower-angular/browse).
 The `"angular": "$angular"` override lets Angular Translate share the Parasoft
 prerelease because its `^1.8.0` peer dependency excludes prereleases.
 
 1. Choose an exact mirror revision. Copy only `LICENSE.md`, `angular.js`,
    `angular.min.js`, `angular.min.js.map`, `index.js`, and `package.json` into an
    empty directory. Preserve the raw file contents and the declared version.
-2. Run `npm pack --ignore-scripts` from that directory and record the Node.js and
-   npm versions used. Move the tarball into `vendor/`, point `dependencies.angular`
-   at the new `file:vendor/` path, and remove the superseded archive. Keep the
-   override for the prerelease.
+2. Run `npm pack --ignore-scripts` from that directory. Move the tarball into
+   `vendor/`, point `dependencies.angular` at the new `file:vendor/` path, and
+   remove the superseded archive. Keep the override for the prerelease.
 3. Regenerate the lockfile and reinstall dependencies as described above. Run
    `npm ls angular` to confirm Angular Translate shares a single installation of
    the Parasoft build. Run the sync and verification steps above, then commit
-   the archive, updated dependency pins, and regenerated files together. Update
-   the mirror revision, tool versions, and frontend version table here.
+   the archive, updated dependency pins, and regenerated files together. Record
+   the full mirror commit SHA and the Node.js and npm versions in the upgrade PR.
 
 #### Repacking the pinned release
 
-Use the same mirror revision and tool versions. The current archive was packed
-with Node.js `26.14.0` and npm `11.21.3`. Compare the `integrity` reported by
-`npm pack --ignore-scripts --json` with `packages["node_modules/angular"].integrity`
-in `package-lock.json`. The checked-in archive is the reference for recovering
-the exact bytes.
+Use the mirror revision and tool versions recorded in the upgrade PR. Compare
+the `integrity` reported by `npm pack --ignore-scripts --json` with
+`packages["node_modules/angular"].integrity` in `package-lock.json`. The
+checked-in archive is the reference for recovering the exact bytes.
