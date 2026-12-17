@@ -139,7 +139,7 @@ ext {
 	set('bouncycastle.version', '1.87')
 	// TODO: The above dependencies should be checked whether they have been updated to the override version after updating the Spring Cloud version 'springCloudVersion'
 
-	set('springCloudVersion', "2026.0.0")
+	set('springCloudVersion', "2026.0.1")
 }
 
 dependencyManagement {
