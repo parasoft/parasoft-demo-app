@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@fontsource/orbitron": "5.3.0",
-    "angular": "1.8.0",
+    "angular": "file:vendor/angular-1.8.6-local+sha.66dd7ea8e.tgz",
     "angular-cookies": "1.8.3",
     "angular-translate": "2.19.1",
     "angular-translate-loader-url": "2.19.1",
@@ -27,6 +27,9 @@
     "swagger-ui-dist": "3.28.0",
     "swiper": "14.4.0",
     "toastr": "2.1.4"
+  },
+  "overrides": {
+    "angular": "$angular"
   },
   "devDependencies": {
     "jsdom": "26.1.0"

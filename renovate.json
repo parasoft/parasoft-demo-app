@@ -1,3 +1,18 @@
 {
-  "$schema": "https://docs.renovatebot.com/renovate-schema.json"
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "packageRules": [
+    {
+      "description": "Regenerate the browser assets shipped by PDA",
+      "matchManagers": ["npm"],
+      "matchFileNames": ["frontend-infrastructure/package.json"],
+      "postUpgradeTasks": {
+        "executionMode": "branch",
+        "commands": [
+          "npm --prefix frontend-infrastructure ci --ignore-scripts",
+          "node frontend-infrastructure/scripts/sync-libs.js"
+        ],
+        "fileFilters": ["src/main/resources/static/lib/**"]
+      }
+    }
+  ]
 }
