@@ -12,7 +12,7 @@
     "test": "node --test"
   },
   "dependencies": {
-    "@fontsource/orbitron": "5.3.0",
+    "@fontsource/orbitron": "5.3.1",
     "angular": "file:vendor/angular-1.8.6-local+sha.66dd7ea8e.tgz",
     "angular-cookies": "1.8.3",
     "angular-translate": "2.19.1",
