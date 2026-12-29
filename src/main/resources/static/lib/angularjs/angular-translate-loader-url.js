@@ -1,7 +1,7 @@
 /*!
- * angular-translate - v2.18.3 - 2020-07-08
+ * angular-translate - v2.19.1 - 2024-01-21
  * 
- * Copyright (c) 2020 The angular-translate team, Pascal Precht; Licensed MIT
+ * Copyright (c) 2024 The angular-translate team, Pascal Precht; Licensed MIT
  */
 (function (root, factory) {
   if (typeof define === 'function' && define.amd) {

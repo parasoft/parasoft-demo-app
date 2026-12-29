@@ -12,8 +12,8 @@
     "test": "node --test"
   },
   "dependencies": {
-    "@fontsource/orbitron": "5.3.0",
-    "angular": "1.8.0",
+    "@fontsource/orbitron": "5.3.1",
+    "angular": "file:vendor/angular-1.8.6-local+sha.66dd7ea8e.tgz",
     "angular-cookies": "1.8.3",
     "angular-translate": "2.19.1",
     "angular-translate-loader-url": "2.19.1",
@@ -22,11 +22,14 @@
     "jquery": "3.3.1",
     "jquery-serializejson": "3.2.1",
     "moment": "2.31.0",
-    "sockjs-client": "1.5.0",
+    "sockjs-client": "1.6.1",
     "stomp-websocket": "2.3.4-next",
     "swagger-ui-dist": "3.28.0",
-    "swiper": "14.4.0",
+    "swiper": "14.5.0",
     "toastr": "2.1.4"
+  },
+  "overrides": {
+    "angular": "$angular"
   },
   "devDependencies": {
     "jsdom": "31.3.0"

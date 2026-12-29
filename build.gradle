@@ -1,5 +1,5 @@
 plugins {
-	id 'org.springframework.boot' version '4.2.0'
+	id 'org.springframework.boot' version '4.2.1'
 	id 'io.spring.dependency-management' version '1.1.7'
 	id 'java'
 	id 'war'
@@ -39,7 +39,7 @@ repositories {
 	mavenCentral()
 }
 
-def grpcVersion = '1.63.0'
+def grpcVersion = '1.86.0'
 
 dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-activemq'
@@ -76,7 +76,7 @@ dependencies {
 	testAnnotationProcessor 'org.projectlombok:lombok'
 
 	// To support higher version of keycloak
-	implementation 'com.nimbusds:oauth2-oidc-sdk:9.4'
+	implementation 'com.nimbusds:oauth2-oidc-sdk:11.39.1'
 
 	implementation 'org.apache.activemq:activemq-stomp'
 	implementation 'org.apache.activemq:activemq-http'
@@ -88,7 +88,7 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-rabbitmq'
 	implementation 'com.google.code.gson:gson'
 
-    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.0'
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.1'
 
 	//gRPC
 	implementation 'net.devh:grpc-spring-boot-starter:3.1.0.RELEASE'
@@ -102,17 +102,17 @@ dependencies {
 	testImplementation 'org.apiguardian:apiguardian-api:1.1.2'
 	testImplementation 'org.hamcrest:hamcrest:3.0'
 	testImplementation 'junit:junit:4.13.2'
-	testImplementation 'org.junit.jupiter:junit-jupiter-api:5.14.5'
-	testImplementation 'org.junit.jupiter:junit-jupiter-engine:5.14.5'
-	testImplementation 'org.junit.jupiter:junit-jupiter-migrationsupport:5.14.5'
-	testImplementation 'org.junit.jupiter:junit-jupiter-params:5.14.5'
+	testImplementation 'org.junit.jupiter:junit-jupiter-api:6.1.3'
+	testImplementation 'org.junit.jupiter:junit-jupiter-engine:6.1.3'
+	testImplementation 'org.junit.jupiter:junit-jupiter-migrationsupport:6.1.3'
+	testImplementation 'org.junit.jupiter:junit-jupiter-params:6.1.3'
 	testImplementation 'pl.pragmatists:JUnitParams:1.1.1'
-	testImplementation 'org.junit.platform:junit-platform-commons:1.14.5'
-	testImplementation 'org.junit.platform:junit-platform-engine:1.14.5'
-	testImplementation 'org.junit.platform:junit-platform-launcher:1.14.5'
+	testImplementation 'org.junit.platform:junit-platform-commons:6.1.3'
+	testImplementation 'org.junit.platform:junit-platform-engine:6.1.3'
+	testImplementation 'org.junit.platform:junit-platform-launcher:6.1.3'
 	testImplementation 'org.junit.platform:junit-platform-runner:1.14.5'
-	testImplementation 'org.junit.platform:junit-platform-suite-api:1.14.5'
-	testImplementation 'org.junit.vintage:junit-vintage-engine:5.14.5'
+	testImplementation 'org.junit.platform:junit-platform-suite-api:6.1.3'
+	testImplementation 'org.junit.vintage:junit-vintage-engine:6.1.3'
 	testImplementation 'org.objenesis:objenesis:3.6'
 	testImplementation 'org.opentest4j:opentest4j:1.3.0'
 	testImplementation 'org.javassist:javassist:3.33.0-GA'
@@ -139,7 +139,7 @@ ext {
 	set('bouncycastle.version', '1.87')
 	// TODO: The above dependencies should be checked whether they have been updated to the override version after updating the Spring Cloud version 'springCloudVersion'
 
-	set('springCloudVersion', "2026.0.0")
+	set('springCloudVersion', "2026.0.1")
 }
 
 dependencyManagement {
@@ -162,9 +162,9 @@ dependencyManagement {
 		dependency 'com.google.guava:guava:33.8.0-jre'
 
 		// Temporary security pins for Kafka transitive compression libraries.
-		dependency 'com.github.luben:zstd-jni:1.6.0-1'
-		dependency 'at.yawk.lz4:lz4-java:1.14.1'
-		dependency 'org.xerial.snappy:snappy-java:1.1.10.12'
+		dependency 'com.github.luben:zstd-jni:1.6.0-3'
+		dependency 'at.yawk.lz4:lz4-java:1.17.1'
+		dependency 'org.xerial.snappy:snappy-java:1.1.10.13'
 	}
 }
 
@@ -210,11 +210,11 @@ bootWar {
 
 protobuf {
 	protoc {
-		artifact = "com.google.protobuf:protoc:3.14.0"
+		artifact = "com.google.protobuf:protoc:3.25.9"
 	}
 	plugins {
 		grpc {
-			artifact = 'io.grpc:protoc-gen-grpc-java:1.49.0'
+			artifact = 'io.grpc:protoc-gen-grpc-java:1.86.0'
 		}
 	}
 	generateProtoTasks {
