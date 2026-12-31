@@ -109,6 +109,46 @@ To use OAuth 2.0 authentication, you will need to set up a Keycloak server as th
 7. If the Keycloak server is not running on *localhost:8081*, make sure to change the `spring.security.oauth2.client.provider.keycloak.realm-uri` property value in **application.properties** file.
 8. Start the demo application and choose to log in with OAuth 2.0.
 
+### Migrating existing Keycloak Docker data to 26
+
+The Compose deployment uses Keycloak 26.8.4. Existing Keycloak 20 H2 data requires an offline realm export and import into a fresh data volume.
+
+1. Stop the demo application and all old Keycloak nodes. Back up the complete old data volume, then make a separate working copy for export.
+2. Export the actual realm and users using the image version matching the old deployment. The following example uses 20.0.5. Replace `KEYCLOAK_20_VOLUME_COPY` with the stopped working copy and `ABSOLUTE_EXPORT_DIRECTORY` with an absolute directory writable by the image user. Store the export outside this checkout with restricted access because it contains user credentials and client secrets.
+
+   ```sh
+   docker run --rm --mount type=volume,source=KEYCLOAK_20_VOLUME_COPY,target=/opt/keycloak/data --mount type=bind,source=ABSOLUTE_EXPORT_DIRECTORY,target=/export quay.io/keycloak/keycloak:20.0.5 export --file /export/demo-app-realm-realm.json --realm demo-app-realm --users realm_file
+   ```
+
+3. Add the `demo-app-client-audience` protocol mapper from `keycloak/demo-app-realm.json` to the exported `demo-app-client`. Preserve its existing mappers, users, credentials, roles, and client settings. The mapper includes `demo-app-client` in the access token audience required by token introspection.
+4. Create `keycloak-upgrade.yml` to import this export into an unused data volume. Replace `ABSOLUTE_EXPORT_DIRECTORY` with the directory containing the adjusted export.
+
+   ```yaml
+   services:
+     keycloak:
+       volumes:
+         - type: volume
+           source: keycloak_data_26
+           target: /opt/keycloak/data
+         - type: bind
+           source: ABSOLUTE_EXPORT_DIRECTORY
+           target: /opt/keycloak/data/import
+           read_only: true
+   volumes:
+     keycloak_data_26:
+       driver: local
+   ```
+
+5. Start Keycloak using the deployment's bootstrap administrator settings. Keep this volume override in the deployment configuration for subsequent starts.
+
+   ```sh
+   docker compose -f docker-compose.yml -f keycloak-upgrade.yml --profile keycloak up -d --no-deps keycloak
+   ```
+
+6. Verify the imported users and roles, client secret, callback URI, authorization-code login, invalid-password rejection, userinfo, token introspection, and logout. Check the application's `pda-realm-role` claims before restoring traffic. Users need to sign in again after migration.
+
+Startup import skips an existing realm. For a new deployment, the Compose file imports the bundled realm and its audience mapper into the initial data volume.
+
 ### Using SOAtest OAuth 2.0 Authentication (Authorization Code type)
 
 **Configuration details for Authorization Code type (default)**
