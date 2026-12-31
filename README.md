@@ -260,6 +260,41 @@ To use Kafka with virtual asset, you can change **Inventory service request topi
 3. Start the demo application and change queue type to RabbitMQ in **PARASOFT QUEUE CONFIGURATION** section of **Demo Administration** page.
 4. To test connection with RabbitMQ server, either use **Test Connection** button in **RabbitMQ configuration details** link or save changes in **Demo Administration** page.
 
+### Upgrading an existing RabbitMQ Docker deployment
+
+The Compose deployment targets RabbitMQ 4.4. Migrate an existing 3.11 data volume through the following versions.
+
+```text
+3.11.18 or later in 3.11 → 3.12 → 3.13 → 4.2 → 4.4
+```
+
+1. Stop message publishers and consumers, including the demo application, and export the broker definitions. Stop RabbitMQ and take a consistent backup of its data volume.
+2. Keep the original `rabbitmq_data` volume and `demo-app-rabbit` hostname throughout the migration. Check installed plugins, queue policies, and feature flags. RabbitMQ 3.13 deployments using experimental Khepri require a separate migration plan.
+3. Create `rabbitmq-upgrade.yml` with a temporary image override.
+
+   ```yaml
+   services:
+     rabbitmq:
+       image: rabbitmq:3.11-management
+   ```
+
+4. Start that version, wait for the broker to become ready, and enable its stable feature flags.
+
+   ```sh
+   docker compose -f docker-compose.yml -f rabbitmq-upgrade.yml --profile rabbitmq up -d --no-deps rabbitmq
+   docker compose -f docker-compose.yml -f rabbitmq-upgrade.yml --profile rabbitmq exec -T rabbitmq rabbitmq-diagnostics -q check_running
+   docker compose -f docker-compose.yml -f rabbitmq-upgrade.yml --profile rabbitmq exec -T rabbitmq rabbitmqctl enable_feature_flag all
+   docker compose -f docker-compose.yml -f rabbitmq-upgrade.yml --profile rabbitmq exec -T rabbitmq rabbitmqctl list_feature_flags
+   ```
+
+5. Check queue contents, persistent messages, authentication, and request/reply messaging. Stop the broker normally, change the override image to the next version in the sequence, and repeat step 4 and these checks for each version.
+
+   ```sh
+   docker compose -f docker-compose.yml -f rabbitmq-upgrade.yml --profile rabbitmq stop rabbitmq
+   ```
+
+6. After validating 4.4, start the service using `docker-compose.yml` and restore application traffic. Verify inventory messaging and Direct Reply-to through the application.
+
 ## Using gRPC Service
 The gRPC service in this application has three methods which support both JSON and Protobuf formats.
 
